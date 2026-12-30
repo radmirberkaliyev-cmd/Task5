@@ -36,7 +36,7 @@ public static class EmailService
             }
             
             using var client = new SmtpClient();
-            await client.ConnectAsync(smtpUrl, portNumber, SecureSocketOptions.SslOnConnect);
+            await client.ConnectAsync(smtpUrl, portNumber, SecureSocketOptions.Auto);
             await client.AuthenticateAsync(login, password);
             await client.SendAsync(new SendRequest(emailMessage));
         }
