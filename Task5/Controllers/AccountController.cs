@@ -42,13 +42,7 @@ public class AccountController : Controller
 
             if (result.Succeeded)
             {
-                await _signInManager.SignInAsync(user, isPersistent: false);
-                user.LastLogin = DateTime.UtcNow;
-                _ = await _userManager.UpdateAsync(user);
-                var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
-                var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                _ = EmailService.SendMessage(_configuration, _logger, register.Email.ToLower(), "Please confirm your email address", $"{_confirmationMessage} {baseUrl}/Account/ConfirmEmail?userId={user.Id}&token={Uri.EscapeDataString(token)}");
-                
+                await SendConfirmationEmail(register, user);
                 TempData["Success"] = "Registration successful. We sent you a confirmation link to your email";
                 return RedirectToAction("Index", "User");
             }
@@ -61,7 +55,17 @@ public class AccountController : Controller
 
         return View(register);
     }
-    
+
+    private async Task SendConfirmationEmail(RegisterVm register, Models.User user)
+    {
+        await _signInManager.SignInAsync(user, isPersistent: false);
+        user.LastLogin = DateTime.UtcNow;
+        _ = await _userManager.UpdateAsync(user);
+        var baseUrl = $"{HttpContext.Request.Scheme}://{HttpContext.Request.Host}";
+        var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+        _ = EmailService.SendMessage(_configuration, _logger, register.Email.ToLower(), "Please confirm your email address", $"{_confirmationMessage} {baseUrl}/Account/ConfirmEmail?userId={user.Id}&token={Uri.EscapeDataString(token)}");
+    }
+
     [HttpGet]
     public IActionResult Login() => View();
     
