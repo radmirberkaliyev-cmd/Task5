@@ -14,6 +14,7 @@ public static class EmailService
         try
         {
             var senderEmail = configuration["EmailConfiguration:SenderEmail"];
+            var login = configuration["EmailConfiguration:Login"];
             var smtpUrl = configuration["EmailConfiguration:SmtpUrl"];
             var password =  configuration["EmailConfiguration:Password"];
             var port =  configuration["EmailConfiguration:SmtpPort"];
@@ -36,7 +37,7 @@ public static class EmailService
             
             using var client = new SmtpClient();
             await client.ConnectAsync(smtpUrl, portNumber, SecureSocketOptions.SslOnConnect);
-            await client.AuthenticateAsync(senderEmail, password);
+            await client.AuthenticateAsync(login, password);
             await client.SendAsync(new SendRequest(emailMessage));
         }
         catch (Exception e)
