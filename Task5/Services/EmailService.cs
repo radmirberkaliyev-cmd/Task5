@@ -16,6 +16,7 @@ public static class EmailService
             var senderEmail = configuration["EmailConfiguration:SenderEmail"];
             var smtpUrl = configuration["EmailConfiguration:SmtpUrl"];
             var password =  configuration["EmailConfiguration:Password"];
+            var port =  configuration["EmailConfiguration:SmtpPort"];
             using var emailMessage = new MimeMessage();
             emailMessage.From.Add(new MailboxAddress("The App", senderEmail));
             emailMessage.To.Add(new MailboxAddress("", email));
@@ -24,11 +25,17 @@ public static class EmailService
             {
                 Text = message
             };
-        
-        
+            
+            var isParsed = int.TryParse(port, out var portNumber);
+            
+            if (!isParsed)
+            {
+                logger.LogError("Invalid port number");
+                return false;
+            }
+            
             using var client = new SmtpClient();
-        
-            await client.ConnectAsync(smtpUrl, 465, SecureSocketOptions.SslOnConnect);
+            await client.ConnectAsync(smtpUrl, portNumber, SecureSocketOptions.SslOnConnect);
             await client.AuthenticateAsync(senderEmail, password);
             await client.SendAsync(new SendRequest(emailMessage));
         }
